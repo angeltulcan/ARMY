@@ -1,0 +1,176 @@
+/* Paleta de Colores de Estilo Táctico / Comando */
+:root {
+    --military-green: #2e3f31;
+    --military-light: #556b2f;
+    --alert-red: #dc2626;
+    --alert-green: #16a34a;
+    --alert-orange: #ea580c;
+    --bg-dark: #1e293b;
+    --text-light: #f8fafc;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Courier New', Courier, monospace, sans-serif;
+}
+
+body {
+    background-color: #0f172a;
+    color: var(--text-light);
+    padding: 20px;
+}
+
+.container {
+    max-width: 1300px;
+    margin: 0 auto;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+    border-bottom: 3px double var(--military-light);
+    padding-bottom: 15px;
+}
+
+header h1 {
+    color: #e2e8f0;
+    letter-spacing: 2px;
+}
+
+header p {
+    color: #94a3b8;
+}
+
+/* Estructura responsiva en dos columnas */
+.grid-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 25px;
+}
+
+@media (min-width: 900px) {
+    .grid-layout {
+        grid-template-columns: 400px 1fr;
+    }
+}
+
+.card {
+    background-color: var(--bg-dark);
+    border: 1px solid var(--military-light);
+    border-radius: 6px;
+    padding: 20px;
+}
+
+h2 {
+    font-size: 1.1rem;
+    color: #cbd5e1;
+    margin-bottom: 15px;
+    text-transform: uppercase;
+    border-left: 4px solid var(--military-light);
+    padding-left: 8px;
+}
+
+.form-group {
+    margin-bottom: 15px;
+}
+
+label {
+    display: block;
+    font-size: 0.85rem;
+    margin-bottom: 5px;
+    color: #94a3b8;
+}
+
+input, select {
+    width: 100%;
+    padding: 10px;
+    background-color: #0f172a;
+    border: 1px solid var(--military-light);
+    color: var(--text-light);
+    border-radius: 4px;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: #cbd5e1;
+}
+
+.btn {
+    width: 100%;
+    padding: 12px;
+    background-color: var(--military-green);
+    color: white;
+    font-weight: bold;
+    border: 1px solid var(--military-light);
+    border-radius: 4px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: background-color 0.2s ease;
+}
+
+.btn:hover {
+    background-color: var(--military-light);
+}
+
+/* Tablas con diseño de terminal militar */
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+}
+
+th, td {
+    padding: 12px 10px;
+    border: 1px solid #334155;
+    text-align: left;
+}
+
+th {
+    background-color: #334155;
+    color: #e2e8f0;
+    text-transform: uppercase;
+}
+
+tr:nth-child(even) {
+    background-color: #1e293b77;
+}
+
+/* Semáforos e Indicadores de Alerta Operativa */
+.badge {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-weight: bold;
+    text-transform: uppercase;
+    display: inline-block;
+    font-size: 0.75rem;
+    letter-spacing: 0.5px;
+}
+
+.badge-apto { background-color: var(--alert-green); color: white; }
+.badge-no-apto { background-color: var(--alert-red); color: white; }
+.badge-alerta { background-color: var(--alert-orange); color: white; }
+
+/* Contadores inferiores */
+.resumen-militar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 20px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.stat-box {
+    background-color: #0f172a;
+    padding: 10px 20px;
+    border: 1px solid #334155;
+    border-radius: 4px;
+}
+
+.txt-success { color: var(--alert-green); }
+.txt-danger { color: var(--alert-red); }

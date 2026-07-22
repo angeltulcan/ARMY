@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Control de Tripulantes y Alertas Operacionales</title>
+    
+    <style>
+        :root {
+            --military-green: #2e3f31;
+            --military-light: #556b2f;
+            --alert-red: #dc2626;
+            --alert-green: #16a34a;
+            --alert-orange: #ea580c;
+            --bg-dark: #1e293b;
+            --text-light: #f8fafc;
+            --btn-delete: #991b1b;
+            --btn-edit: #075985;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Courier New', Courier, monospace, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: var(--text-light);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            border-bottom: 3px double var(--military-light);
+            padding-bottom: 15px;
+        }
+
+        header h1 {
+            color: #e2e8f0;
+            letter-spacing: 2px;
+        }
+
+        header p {
+            color: #94a3b8;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 25px;
+        }
+
+        @media (min-width: 950px) {
+            .grid-layout {
+                grid-template-columns: 440px 1fr;
+            }
+        }
+
+        .card {
+            background-color: var(--bg-dark);
+            border: 1px solid var(--military-light);
+            border-radius: 6px;
+            padding: 20px;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            color: #cbd5e1;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            border-left: 4px solid var(--military-light);
+            padding-left: 8px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            margin-bottom: 5px;
+            color: #94a3b8;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            background-color: #0f172a;
+            border: 1px solid var(--military-light);
+            color: var(--text-light);
+            border-radius: 4px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--military-green);
+            color: white;
+            font-weight: bold;
+            border: 1px solid var(--military-light);
+            border-radius: 4px;
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background-color: var(--military-light);
+        }
+
+        .btn-action {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            margin-right: 4px;
+        }
+
+        .btn-edit { background-color: var(--btn-edit); }
+        .btn-edit:hover { background-color: #0369a1; }
+        .btn-delete { background-color: var(--btn-delete); }
+        .btn-delete:hover { background-color: #b91c1c; }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th, td {
+            padding: 12px 10px;
+            border: 1px solid #334155;
+            text-align: left;
+        }
+
+        th {
+            background-color: #334155;
+            color: #e2e8f0;
+            text-transform: uppercase;
+        }
+
+        tr:nth-child(even) {
+            background-color: #1e293b77;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-weight: bold;
+            text-transform: uppercase;
+            display: inline-block;
+            font-size: 0.75rem;
+        }
+
+        .badge-apto { background-color: var(--alert-green); color: white; }
+        .badge-no-apto { background-color: var(--alert-red); color: white; }
+        .badge-alerta { background-color: var(--alert-orange); color: white; }
+
+        .resumen-militar {
+            display: flex;
+            justify-content: flex-end;
+            gap: 20px;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        .stat-box {
+            background-color: #0f172a;
+            padding: 10px 20px;
+            border: 1px solid #334155;
+            border-radius: 4px;
+        }
+
+        .txt-success { color: var(--alert-green); }
+        .txt-danger { color: var(--alert-red); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Panel de Control de Tripulantes</h1>
+            <p>Sección de Instrucción y Recursos Humanos Militar</p>
+        </header>
+
+        <main class="grid-layout">
+            
+            <!-- FORMULARIO CON GRADOS ACTUALIZADOS -->
+            <section class="card form-section">
+                <h2 id="tituloFormulario">Registrar Tripulante</h2>
+                <form id="formTripulante">
+                    <input type="hidden" id="editandoId" value="">
+
+                    <div class="form-group">
+                        <label for="grado">Grado Militar:</label>
+                        <select id="grado" required>
+                            <option value="" disabled selected>Seleccione grado...</option>
+                            <option value="Cabo Tercero">Cabo Tercero</option>
+                            <option value="Cabo Segundo">Cabo Segundo</option>
+                            <option value="Cabo Primero">Cabo Primero</option>
+                            <option value="Sargento Segundo">Sargento Segundo</option>
+                            <option value="Sargento Viceprimero">Sargento Viceprimero</option>
+                            <option value="Sargento Primero">Sargento Primero</option>
+                            <option value="Sargento Mayor">Sargento Mayor</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="nombre">Nombres y Apellidos:</label>
+                        <input type="text" id="nombre" placeholder="Ej. Juan Pérez" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="horas">Horas de Vuelo / Instrucción:</label>
+                        <input type="number" id="horas" min="0" value="0" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="vencimientoMedica">Vencimiento Aptitud Médica:</label>
+                        <input type="date" id="vencimientoMedica" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="estadoEntrenamiento">Fase de Instrucción Táctica:</label>
+                        <select id="estadoEntrenamiento" required>
+                            <option value="Autónomo">Autónomo (Listo para Misión)</option>
+                            <option value="En Instrucción">En Instrucción</option>
+                            <option value="Reentrenamiento requerido">Reentrenamiento Requerido</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" id="btnGuardar" class="btn btn-primary">Registrar en Escuadrón</button>
+                </form>
+            </section>
+
+            <!-- TABLA -->
+            <section class="card table-section">
+                <h2>Estado de Fuerza y Aptitud Operativa</h2>
+                <div class="table-container">
+                    <table id="tablaTripulantes">
+                        <thead>
+                            <tr>
+                                <th>Grado y Nombre</th>
+                                <th>Horas Acum.</th>
+                                <th>Venc. Médico</th>
+                                <th>Fase Táctica</th>
+                                <th>Aptitud Operativa</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Las filas se inyectan dinámicamente aquí -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="resumen-militar">
+                    <div class="stat-box">Aptos: <span id="totalAptos" class="txt-success">0</span></div>
+                    <div class="stat-box">No Aptos: <span id="totalNoAptos" class="txt-danger">0</span></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- LÓGICA DE CONTROL (JAVASCRIPT) -->
+    <script>
+        let escuadron = JSON.parse(localStorage.getItem("escuadronMilitar")) || [];
+
+        const formTripulante = document.getElementById("formTripulante");
+        const editandoIdInput = document.getElementById("editandoId");
+        const tituloFormulario = document.getElementById("tituloFormulario");
+        const btnGuardar = document.getElementById("btnGuardar");
+        
+        const tablaTripulantesBody = document.querySelector("#tablaTripulantes tbody");
+        const totalAptosLabel = document.getElementById("totalAptos");
+        const totalNoAptosLabel = document.getElementById("totalNoAptos");
+
+        document.addEventListener("DOMContentLoaded", () => {
+            renderizarEscuadron();
+        });
+
+        formTripulante.addEventListener("submit", (e) => {
+            e.preventDefault();
+
+            const idMilitar = editandoIdInput.value;
+            
+            const datosTripulante = {
+                grado: document.getElementById("grado").value,
+                nombre: document.getElementById("nombre").value,
+                horas: parseInt(document.getElementById("horas").value),
+                vencimientoMedica: document.getElementById("vencimientoMedica").value,
+                estadoEntrenamiento: document.getElementById("estadoEntrenamiento").value
+            };
+
+            if (idMilitar === "") {
+                datosTripulante.id = Date.now();
+                escuadron.push(datosTripulante);
+            } else {
+                const index = escuadron.findIndex(t => t.id == idMilitar);
+                if (index !== -1) {
+                    datosTripulante.id = parseInt(idMilitar);
+                    escuadron[index] = datosTripulante;
+                }
+                editandoIdInput.value = "";
+                tituloFormulario.textContent = "Registrar Tripulante";
+                btnGuardar.textContent = "Registrar en Escuadrón";
+            }
+
+            localStorage.setItem("escuadronMilitar", JSON.stringify(escuadron));
+            renderizarEscuadron();
+            formTripulante.reset();
+        });
+
+        function renderizarEscuadron() {
+            tablaTripulantesBody.innerHTML = "";
+            let aptos = 0;
+            let noAptos = 0;
+            const hoy = new Date();
+            hoy.setHours(0,0,0,0);
+
+            if (escuadron.length === 0) {
+                tablaTripulantesBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#64748b;">No hay tripulantes registrados en la unidad.</td></tr>`;
+                totalAptosLabel.textContent = "0";
+                totalNoAptosLabel.textContent = "0";
+                return;
+            }
+
+            escuadron.forEach(t => {
+                const fechaMedica = new Date(t.vencimientoMedica + "T00:00:00");
+                let medicaVigente = true;
+                
+                if (fechaMedica < hoy) {
+                    medicaVigente = false;
+                }
+
+                let estadoFinalBadge = "";
+                if (medicaVigente && t.estadoEntrenamiento === "Autónomo") {
+                    estadoFinalBadge = `<span class="badge badge-apto">Listo (Apto)</span>`;
+                    aptos++;
+                } else if (!medicaVigente) {
+                    estadoFinalBadge = `<span class="badge badge-no-apto">Baja Médica</span>`;
+                    noAptos++;
+                } else {
+                    estadoFinalBadge = `<span class="badge badge-alerta">No Autónomo</span>`;
+                    noAptos++;
+                }
+
+                const opcionesFecha = { year: 'numeric', month: 'short', day: 'numeric' };
+                const fechaFormateada = fechaMedica.toLocaleDateString('es-ES', opcionesFecha);
+
+                tablaTripulantesBody.innerHTML += `
+                    <tr>
+                        <td><strong>${t.grado}</strong> - ${t.nombre}</td>
+                        <td>${t.horas} Hrs</td>
+                        <td>${fechaFormateada}</td>
+                        <td>${t.estadoEntrenamiento}</td>
+                        <td>${estadoFinalBadge}</td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="prepararModificacion(${t.id})">Modificar</button>
+                            <button class="btn-action btn-delete" onclick="borrarTripulante(${t.id})">Borrar</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            totalAptosLabel.textContent = aptos;
+            totalNoAptosLabel.textContent = noAptos;
+        }
+
+        function borrarTripulante(id) {
+            if (confirm("¿Está seguro de eliminar este tripulante de la base de datos de la unidad?")) {
+                escuadron = escuadron.filter(t => t.id !== id);
+                localStorage.setItem("escuadronMilitar", JSON.stringify(escuadron));
+                renderizarEscuadron();
+                
+                if (editandoIdInput.value == id) {
+                    formTripulante.reset();
+                    editandoIdInput.value = "";
+                    tituloFormulario.textContent = "Registrar Tripulante";
+                    btnGuardar.textContent = "Registrar en Escuadrón";
+                }
+            }
+        }
+
+        function prepararModificacion(id) {
+            const tripulante = escuadron.find(t => t.id == id);
+            
+            if (tripulante) {
+                document.getElementById("grado").value = tripulante.grado;
+                document.getElementById("nombre").value = tripulante.nombre;
+                document.getElementById("horas").value = tripulante.horas;
+                document.getElementById("vencimientoMedica").value = tripulante.vencimientoMedica;
+                document.getElementById("estadoEntrenamiento").value = tripulante.estadoEntrenamiento;
+                
+                editandoIdInput.value = tripulante.id;
+                
+                tituloFormulario.textContent = "Modificar Datos de Tripulante";
+                btnGuardar.textContent = "Guardar Cambios Operacionales";
+                
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+    </script>
+</body>
+</html>
